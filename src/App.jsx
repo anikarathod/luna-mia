@@ -1,6 +1,8 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { useEffect } from "react";
+import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext";
 import { Analytics } from "@vercel/analytics/react";
+import { supabase } from "./lib/supabase";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import EmailButton from "./components/EmailButton";
@@ -24,11 +26,31 @@ import Categories from "./pages/admin/Categories";
 import Enquiries from "./pages/admin/Enquiries";
 import Gallery from "./pages/admin/Gallery";
 import HomepageManager from "./pages/admin/HomepageManager";
+import AnalyticsPage from "./pages/admin/Analytics"; // <-- ADDED
+
+// Component to track page views
+function PageTracker() {
+  const location = useLocation();
+  
+  useEffect(() => {
+    // Don't track admin pages to keep the analytics clean
+    if (location.pathname.startsWith("/admin")) return;
+    
+    // Log the page view to Supabase
+    supabase.from("analytics").insert([{
+      event_type: "page_view",
+      page_path: location.pathname,
+    }]);
+  }, [location.pathname]);
+  
+  return null;
+}
 
 export default function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
+        <PageTracker /> {/* <-- INJECTED TRACKER HERE */}
         <Routes>
           {/* Public Routes */}
           <Route path="/" element={<><Navbar /><Home /><Footer /><EmailButton /></>} />
@@ -52,6 +74,7 @@ export default function App() {
             <Route path="homepage" element={<HomepageManager />} />
             <Route path="gallery" element={<Gallery />} />
             <Route path="enquiries" element={<Enquiries />} />
+            <Route path="analytics" element={<AnalyticsPage />} /> {/* <-- ADDED ROUTE */}
           </Route>
         </Routes>
       </BrowserRouter>
