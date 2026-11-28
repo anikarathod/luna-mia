@@ -11,15 +11,10 @@ export default function Analytics() {
     async function fetchAnalytics() {
       setLoading(true);
       
-      // 1. Total Page Views
       const { count: views } = await supabase.from("analytics").select("*", { count: 'exact', head: true }).eq("event_type", "page_view");
-      
-      // 2. Total Product Clicks
       const { count: clicks } = await supabase.from("analytics").select("*", { count: 'exact', head: true }).eq("event_type", "product_click");
-
-      // 3. Top Clicked Products
-      const { data: clicksData } = await supabase.from("analytics").select("product_name").eq("event_type", "product_click");
       
+      const { data: clicksData } = await supabase.from("analytics").select("product_name").eq("event_type", "product_click");
       const productCounts = {};
       clicksData?.forEach(item => {
         if (item.product_name) {
@@ -32,7 +27,6 @@ export default function Analytics() {
         .sort((a, b) => b.count - a.count)
         .slice(0, 5);
 
-      // 4. Recent Activity
       const { data: recent } = await supabase.from("analytics").select("*").order("created_at", { ascending: false }).limit(10);
 
       setStats({ totalViews: views || 0, totalClicks: clicks || 0 });
